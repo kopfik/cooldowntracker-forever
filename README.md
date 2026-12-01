@@ -14,6 +14,8 @@ Kopfik
 
 It looks and works like its sibling addons Kill Counter and Custom Counter.
 
+![Cooldown Tracker: the cooldowns on the screen (left) and the /cdt list](docs/screenshot.png)
+
 ---
 
 **Project status:** Early version (0.1).
