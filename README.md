@@ -62,6 +62,18 @@ Type `/cdt` or middle-click (mouse wheel) the **Cooldowns** bar on the screen to
 
 The time of another character is the one it saved when it was last online. A cooldown reset early by the game is seen only when that character opens its profession window again.
 
+## New version notice
+
+When someone in your guild or in your group has a newer Cooldown Tracker than you, you get one line in the chat, once per session:
+
+```
+Cooldown Tracker: a newer version 0.2 is out (you have 0.1). Download it from https://github.com/kopfik/cooldowntracker-forever
+```
+
+How it works: after login, Cooldown Tracker tells its version number to the other copies of Cooldown Tracker in your guild, and when you join a group also to those in it (party, raid), in a hidden addon message (players do not see these in the chat). Whoever has a newer one tells it back. Nothing is downloaded or installed by itself, the game does not let addons do that. You update the same way as you installed it.
+
+This works only in a guild or a group.
+
 ## Requirements
 
 - World of Warcraft, Forever client (interface 16001).
