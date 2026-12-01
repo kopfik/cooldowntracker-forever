@@ -79,9 +79,24 @@ local function NameOf(entry)
 	return entry.name or ("Spell " .. entry.id)
 end
 
+-- a recipe shows the icon of the item it makes (Mooncloth: the cloth, not the Tailoring spell's icon);
+-- the item is found once and kept in entry.itemID
+local function RecipeItem(entry)
+	if not entry.itemID and C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic then
+		local ok, schematic = pcall(C_TradeSkillUI.GetRecipeSchematic, entry.id, false)
+		if ok and schematic and schematic.outputItemID and schematic.outputItemID > 0 then
+			entry.itemID = schematic.outputItemID
+		end
+	end
+	return entry.itemID
+end
+
 local function IconOf(entry)
 	local icon
-	if entry.kind == "item" then
+	local itemID = entry.recipe and RecipeItem(entry)
+	if itemID then
+		icon = C_Item.GetItemIconByID(itemID)
+	elseif entry.kind == "item" then
 		icon = C_Item.GetItemIconByID(entry.id)
 	else
 		icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(entry.id)
@@ -100,6 +115,16 @@ local function RecipeCooldown(id)
 	return cooldown
 end
 
+-- seconds left from the game's start + duration. A cooldown started before this login can come with
+-- its start overflowed by 2^32 ms (it then showed 48 days): such a start is taken back by that much,
+-- and what still makes no sense (more left than the whole cooldown) is not believed (nil).
+local function LeftFrom(start, duration)
+	local left = start + duration - GetTime()
+	if left > duration then left = left - 2 ^ 32 / 1000 end
+	if left > duration then return nil end
+	return left
+end
+
 -- the cooldown the game tells now for a line of this character: seconds left, 0 = ready,
 -- nil = the game does not know (then the saved time stays)
 local function GameCooldown(entry)
@@ -108,13 +133,13 @@ local function GameCooldown(entry)
 		if not getCooldown then return nil end
 		local ok, start, duration = pcall(getCooldown, entry.id)
 		if not ok or Secret(start) or Secret(duration) or not start then return nil end
-		if start > 0 and duration > 1.5 then return start + duration - GetTime() end -- 1.5 s = the global cooldown
+		if start > 0 and duration > 1.5 then return LeftFrom(start, duration) end -- 1.5 s = the global cooldown
 		return 0
 	end
 	if not (C_Spell and C_Spell.GetSpellCooldown) then return nil end
 	local info = C_Spell.GetSpellCooldown(entry.id)
 	if not info or Secret(info.startTime) or Secret(info.duration) then return nil end
-	if info.isActive and info.duration > 1.5 then return info.startTime + info.duration - GetTime() end
+	if info.isActive and info.duration > 1.5 then return LeftFrom(info.startTime, info.duration) end
 	return 0
 end
 
@@ -886,7 +911,7 @@ local function OnCast(spellID)
 		if not left then
 			local info = C_Spell and C_Spell.GetSpellCooldown and C_Spell.GetSpellCooldown(spellID)
 			if info and not Secret(info.duration) and not Secret(info.startTime) and info.isActive then
-				left = info.startTime + info.duration - GetTime()
+				left = LeftFrom(info.startTime, info.duration)
 			end
 		end
 		if left and left >= MIN_COOLDOWN then
