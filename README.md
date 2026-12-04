@@ -1,5 +1,9 @@
 # Cooldown Tracker (WoW Forever)
 
+## Development has ended here. This addon moved to [petynkaddons-forever](https://github.com/kopfik/petynkaddons-forever).
+
+**This repository is no longer updated. Download the current version from https://github.com/kopfik/petynkaddons-forever**
+
 **Follows long cooldowns - Mooncloth, transmutes, any spell or item - on all your characters, and shows when they are ready, like the quest tracker.**
 
 Cooldown Tracker is a World of Warcraft addon for the Forever client. It remembers when the cooldowns of each of your characters end, so you see them all on any character:
